@@ -30,7 +30,7 @@ PLAN.md    module plan · PROGRESS.md  status, decisions, blockers (keep up to d
 - One package per area under `com.dairyfarm.<area>`: `*Controller`, `*Service`, `*Repository` (JdbcClient SQL),
   `*Views` (request/response records). Pure calculations in their own class (e.g. `feed/RationCalc`).
 - New tables/columns: new Flyway file `backend/src/main/resources/db/migration/V<next>__<name>.sql`
-  (latest is V10). Never edit an applied migration.
+  (latest is V11). Never edit an applied migration. Every new table needs `ENABLE ROW LEVEL SECURITY` (no policies).
 - Tests: JUnit 5 + AssertJ. Unit tests for calculators; `*ControllerTest` extends `support/IntegrationTest`
   (Testcontainers, or `TEST_DATABASE_URL`).
 
@@ -76,3 +76,4 @@ npm ci && npm run lint && npm run build
 | Alerts, home, reports | docs/api-home-alerts.md, `alert/`, `home/`, `report/` |
 | Tables | docs/schema.md + migrations |
 | Deploy / env vars | docs/deploy.md, backend/README.md |
+| Keep-awake, backups, restore | maintenance/README.md |

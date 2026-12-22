@@ -11,7 +11,7 @@ current_weight_kg.
 v3 had 30 tables. v4 covers the same requirements with **13 tables**.
 How each requirement maps to these tables: `docs/requirements/coverage.md`.
 
-Database: Supabase Postgres, migrations by Flyway, accessed only through Spring Boot (no RLS).
+Database: Supabase Postgres, migrations by Flyway, accessed only through Spring Boot (RLS on, no policies: V11).
 
 ## How the table count was reduced
 | Idea | Merged | Into |

@@ -1,0 +1,59 @@
+name: DB backup
+
+# Nightly encrypted backup of the Supabase database. Setup and restore steps: maintenance/README.md
+on:
+  schedule:
+    - cron: "17 19 * * *" # 00:47 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # only to keep this schedule enabled (last step)
+
+concurrency: db-backup
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Set name and retention
+        id: plan
+        run: |
+          day=$(TZ=Asia/Kolkata date +%F)
+          if [ "${day##*-}" = "01" ]; then
+            echo "name=dairy-monthly-$day" >> "$GITHUB_OUTPUT"; echo "days=90" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=dairy-daily-$day" >> "$GITHUB_OUTPUT"; echo "days=30" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Back up and encrypt
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: ./maintenance/backup.sh "${{ steps.plan.outputs.name }}.dump.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.plan.outputs.name }}
+          path: ${{ steps.plan.outputs.name }}.dump.gpg
+          retention-days: ${{ steps.plan.outputs.days }}
+          if-no-files-found: error
+          overwrite: true
+
+      # GitHub switches off schedules in public repos after 60 days without activity.
+      - name: Keep the schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/enable"

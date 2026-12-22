@@ -4,8 +4,8 @@ Items agreed or found during the first release (Canvases 1–6), not built yet. 
 what is missing today. Pick items into a release plan before starting.
 
 ## Platform & security
-- [ ] **Row-level security in Supabase** (owner deferred). Today all access goes through Spring Boot with the
-      service connection; RLS would add a second line of defence per `farm_id`.
+- [ ] **Row-level security policies per `farm_id`.** RLS is on with no policies (V11): direct access is blocked and only
+      the backend can read. Policies are needed only if the browser ever reads tables directly.
 - [ ] **Google sign-in.** The button is shown and says "isn't turned on yet"; needs Google OAuth set up in Supabase
       and the redirect URLs.
 - [ ] **Push notifications** (phone) for alerts and reminders. Notification settings are saved but nothing is sent;

@@ -72,6 +72,7 @@ npx wrangler deploy     # publishes dist/ and prints the workers.dev address
    docs: `/swagger-ui`). Later commits to `main` deploy after CI passes.
 
 The free instance sleeps after 15 minutes without requests; the next request wakes it in about a minute.
+A keep-awake job prevents this during farm hours (maintenance/README.md).
 
 Then in Supabase → **Authentication → URL Configuration**, add `<frontend address>/reset-password`
 to **Redirect URLs**, so invite and password-reset emails can open it.

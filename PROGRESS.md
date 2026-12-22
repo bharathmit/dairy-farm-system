@@ -42,13 +42,14 @@ UI design canvas: https://claude.ai/artifact/KXtE8vB41BQHR9UAfsQ6UT (24 mobile s
 - [x] Navigation: main menu on every farm screen except forms (form list in `App.tsx`, shown by `Screen`); back/✕ go to the previous screen (fallback to the page's own target when opened directly); saves and deletes replace the form in history; every popup (`Sheet`) has a ✕.
 - [x] Deploy fix (29 Oct 2026): Cloudflare Workers Builds failed for 437ea8a, ef9a537 and 1bc2cb9 while GitHub CI passed — the build was fine; `wrangler deploy` failed on the asset upload API call (`assets-upload-session`, code 10013, Cloudflare-side). No code change; redeployed with an empty commit (f2cf097), build passed.
 - [x] Fix (29 Oct 2026): animal profile no longer shows "Coming in a later module" — Milk and Breeding tabs are hidden for male animals (calves, bulls); the Breeding quick button on a male explains that breeding records are kept for females. UI only.
+- [x] Maintenance (Dec 2026): RLS on all tables (V11); keep-awake job for Render (Supabase Cron); nightly encrypted DB backup (GitHub Actions). Setup and restore: maintenance/README.md. 115 backend tests pass. Open: owner adds the two backup secrets and runs a test restore.
 - [ ] Next release items → docs/backlog.md
 
 ## Branches
 - `main` only (design docs, `frontend/`, `backend/`); pushes to `main` deploy both apps.
 
 ## Decisions
-- DB: Supabase Postgres; access only through Spring Boot; RLS deferred (backlog); roles in Spring Security.
+- DB: Supabase Postgres; access only through Spring Boot; RLS on for all tables with no policies, so the public Data API sees nothing (V11, Dec 2026); roles in Spring Security.
 - Auth: Supabase Auth JWT, validated by Spring as OAuth 2.0 resource server.
 - Roles per farm: OWNER, WORKER. Workers see health + feeding alerts only.
 - Multi-farm: farm_id on every business table; API under /farms/{farmId}.
