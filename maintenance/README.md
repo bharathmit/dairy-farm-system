@@ -20,6 +20,8 @@ Check the keep-awake job (Supabase → SQL Editor):
 select status_code, error_msg, created from net._http_response order by created desc limit 5;  -- expect 200
 ```
 
+While the backend is asleep or waking, a call may show 429 or a timeout; the next one, 10 minutes later, should be 200.
+
 Backend address changed? Edit the URL in `keep-awake.sql` and run the file again.
 Stop it: `select cron.unschedule('keep-render-awake');`
 
